@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Modal, Button, message } from 'antd';
 import { FiLogOut } from 'react-icons/fi';
-import { useClerk, useAuth } from '@clerk/react';
+import { useAuthStore } from '../store/useAuthStore';
 
 interface LogoutModalProps {
   open: boolean;
@@ -14,27 +14,13 @@ export const LogoutModal: React.FC<LogoutModalProps> = ({
   onClose,
   onLogoutSuccess,
 }) => {
-  const [loading, setLoading] = useState(false);
-  const { signOut } = useClerk();
-  const { sessionId } = useAuth();
+  const signOut = useAuthStore((s) => s.signOut);
 
-  const handleConfirm = async () => {
-    try {
-      setLoading(true);
-      message.success('Logged out successfully');
-      onClose();
-      onLogoutSuccess?.();
-      // Pass the specific sessionId so Clerk only signs out THIS account
-      // and does not sign out all other active accounts/sessions
-      if (sessionId) {
-        await signOut?.({ sessionId });
-      } else {
-        await signOut?.();
-      }
-    } catch {
-      message.error('Failed to log out');
-      setLoading(false);
-    }
+  const handleConfirm = () => {
+    signOut();
+    message.success('Logged out successfully');
+    onClose();
+    onLogoutSuccess?.();
   };
 
   return (
@@ -59,12 +45,10 @@ export const LogoutModal: React.FC<LogoutModalProps> = ({
           Are you sure you want to end your current session?
         </p>
 
-        {/* Buttons matching screenshot: Red left, Gray right using Ant Design Button */}
         <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-center gap-2 sm:gap-3 w-full">
           <Button
             type="primary"
             danger
-            loading={loading}
             onClick={handleConfirm}
             className="sm:flex-1 h-auto py-2 sm:py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-on-brand bg-error hover:bg-error/90 active:scale-98 transition-all border-none shadow-sm"
           >
@@ -73,7 +57,6 @@ export const LogoutModal: React.FC<LogoutModalProps> = ({
 
           <Button
             type="default"
-            disabled={loading}
             onClick={onClose}
             className="sm:flex-1 h-auto py-2 sm:py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-font bg-background-tertiary hover:bg-border active:scale-98 transition-all border border-border shadow-sm"
           >

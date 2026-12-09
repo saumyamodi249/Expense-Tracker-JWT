@@ -1,12 +1,13 @@
 import React from 'react';
-import { useAuth } from '@clerk/react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Main from '../component/Main';
 import SignInPage from '../auth/SignIn';
 import SignUpPage from '../auth/SignUp';
+import { useAuthStore } from '../store/useAuthStore';
 
 const Home: React.FC = () => {
-  const { isSignedIn, isLoaded } = useAuth();
+  const isSignedIn = useAuthStore((s) => s.isSignedIn);
+  const isLoaded = useAuthStore((s) => s.isLoaded);
 
   if (!isLoaded) return null;
 

@@ -1,13 +1,12 @@
 import React, { useEffect } from 'react';
-import { useUser } from '@clerk/react';
 import Path from '../Route/Path';
 import { MainLayout } from './Layout/MainLayout';
 import { syncProfileUser } from '../store/useProfileStore';
 import { syncCategoryUser, useCategoryStore } from '../store/useCategoryStore';
-import { initClerkSync } from '../store/clerkSync';
+import { useAuthStore } from '../store/useAuthStore';
 
 const Main: React.FC = () => {
-  const { user } = useUser();
+  const user = useAuthStore((s) => s.user);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -18,15 +17,12 @@ const Main: React.FC = () => {
       lastName: user.lastName,
       fullName: user.fullName,
       username: user.username,
-      email: user.primaryEmailAddress?.emailAddress,
-      imageUrl: user.hasImage ? user.imageUrl : null,
+      email: user.email,
     });
 
-    const stopSync = initClerkSync(user);
     if (useCategoryStore.getState().categories.length === 0) {
       useCategoryStore.getState().openAddModal();
     }
-    return stopSync;
   }, [user]);
 
   return (

@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import { App } from 'antd';
-import { useUser } from '@clerk/react';
 import useProfileStore from '../../../store/useProfileStore';
 import { readOrientedImageDataUrl } from '../utils/profileCalculations';
 
@@ -8,7 +7,6 @@ const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 
 export function useAvatarPicture() {
   const { message } = App.useApp();
-  const { user } = useUser();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { firstName, lastName, username, avatarUrl } = useProfileStore((s) => s.account);
   const updateAccount = useProfileStore((s) => s.updateAccount);
@@ -45,12 +43,6 @@ export function useAvatarPicture() {
     try {
       const dataUrl = await readOrientedImageDataUrl(file);
       updateAccount({ avatarUrl: dataUrl });
-      if (user) {
-        const uploaded = await user.setProfileImage({ file });
-        if (uploaded.publicUrl) {
-          updateAccount({ avatarUrl: uploaded.publicUrl });
-        }
-      }
       message.success('Profile picture updated');
     } catch {
       message.error('Failed to load image.');

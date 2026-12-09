@@ -153,7 +153,7 @@ export const useProfileStore = create<ProfileStore>()(
   )
 );
 
-export const syncProfileUser = (clerkUser: {
+export const syncProfileUser = (authUser: {
   id: string;
   firstName?: string | null;
   lastName?: string | null;
@@ -162,7 +162,7 @@ export const syncProfileUser = (clerkUser: {
   email?: string | null;
   imageUrl?: string | null;
 }) => {
-  const nextName = `expense-tracker-profile-settings-${clerkUser.id}`;
+  const nextName = `expense-tracker-profile-settings-${authUser.id}`;
   if (useProfileStore.persist.getOptions().name !== nextName) {
     useProfileStore.persist.setOptions({ name: nextName });
 
@@ -181,25 +181,25 @@ export const syncProfileUser = (clerkUser: {
   }
 
   const current = useProfileStore.getState().account;
-  const fullParts = clerkUser.fullName
-    ? clerkUser.fullName.trim().split(/\s+/)
+  const fullParts = authUser.fullName
+    ? authUser.fullName.trim().split(/\s+/)
     : [];
 
   const firstName =
     current.firstName ||
-    clerkUser.firstName ||
+    authUser.firstName ||
     fullParts[0] ||
     "";
   const lastName =
     current.lastName ||
-    clerkUser.lastName ||
+    authUser.lastName ||
     fullParts.slice(1).join(" ") ||
     "";
-  const username = current.username || clerkUser.username || "";
-  const email = current.email || clerkUser.email || "";
+  const username = current.username || authUser.username || "";
+  const email = current.email || authUser.email || "";
   const avatarUrl =
-    clerkUser.imageUrl !== undefined
-      ? (clerkUser.imageUrl ?? (current.avatarUrl?.startsWith("data:") ? current.avatarUrl : null))
+    authUser.imageUrl !== undefined
+      ? (authUser.imageUrl ?? (current.avatarUrl?.startsWith("data:") ? current.avatarUrl : null))
       : current.avatarUrl;
 
   useProfileStore.getState().updateAccount({ firstName, lastName, username, email, avatarUrl });

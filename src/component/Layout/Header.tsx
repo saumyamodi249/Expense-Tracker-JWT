@@ -1,10 +1,10 @@
 // src/component/Layout/Header.tsx
 import React from 'react';
 import { Avatar, Tooltip } from 'antd';
-import { useUser } from '@clerk/react';
 import { useNavigate } from 'react-router-dom';
 import ThemeSwitcher from '../../themeProvider/ThemeSwitcher';
 import useProfileStore from '../../store/useProfileStore';
+import { useAuthStore } from '../../store/useAuthStore';
 import { getInitials } from '../Profile/utils/profileCalculations';
 import HeaderSearch from './HeaderSearch';
 import HeaderCurrencyMenu from './HeaderCurrencyMenu';
@@ -12,7 +12,7 @@ import HeaderCurrencyMenu from './HeaderCurrencyMenu';
 export const Header: React.FC = () => {
   const navigate = useNavigate();
   const account = useProfileStore((state) => state.account);
-  const { user } = useUser();
+  const user = useAuthStore((state) => state.user);
 
   const userFirst =
     account.firstName ||
