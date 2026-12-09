@@ -1,0 +1,176 @@
+@layer theme, base, antd, components, utilities;
+@import "tailwindcss";
+@source "../index.html";
+@source "./**/*.{ts,tsx}";
+
+@custom-variant dark (&:where([data-color-scheme="dark"], [data-color-scheme="dark"] *));
+
+@layer base {
+  html, body, #root { width: 100%; height: 100%; margin: 0; padding: 0; }
+  html, body {
+    background-color: var(--theme-color-background);
+    color: var(--theme-color-font);
+    font-weight: 400;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  :focus-visible { outline: 2px solid var(--theme-color-accent); outline-offset: 4px; }
+}
+
+:root {
+  color-scheme: light;
+  --theme-color-on-brand: #ffffff;
+  --theme-color-accent: light-dark(#2d3139, #525a68);
+  --theme-color-font: light-dark(#2A2521, #ffffff);
+  --theme-color-font-secondary: light-dark(#7C746C, #9ca3af);
+  --theme-color-font-tertiary: light-dark(#ABA49C, #7e8781);
+  --theme-color-background: light-dark(#FAF7F2, #131714);
+  --theme-color-background-secondary: light-dark(#F4EFEA, #212623);
+  --theme-color-background-tertiary: light-dark(#ECE6DD, #101311);
+  --theme-color-sidebar: light-dark(#ffffff, #181b19);
+  --theme-color-border: light-dark(#ECE6DD, #2e3530);
+  --theme-color-border-secondary: light-dark(#F4EFEA, #1d221f);
+  --theme-color-modal-bg: light-dark(#ffffff, #181b19);
+  --theme-color-modal-input: light-dark(#FAF7F2, #101311);
+  --theme-color-success: light-dark(#3B7E58, #22c55e);
+  --theme-color-warning: #f59e0b;
+  --theme-color-error: light-dark(#dc2626, #ef4444);
+}
+:root[data-color-scheme="dark"], :root.scheme-dark { color-scheme: dark; }
+:root[data-color-scheme="light"], :root.scheme-light { color-scheme: light; }
+
+@theme inline {
+  --color-primary: var(--theme-color-primary);
+  --color-primary-hover: var(--theme-color-primary-hover);
+  --color-on-brand: var(--theme-color-on-brand);
+  --color-accent: var(--theme-color-accent);
+  --color-font: var(--theme-color-font);
+  --color-font-secondary: var(--theme-color-font-secondary);
+  --color-font-tertiary: var(--theme-color-font-tertiary);
+  --color-background: var(--theme-color-background);
+  --color-background-secondary: var(--theme-color-background-secondary);
+  --color-background-tertiary: var(--theme-color-background-tertiary);
+  --color-sidebar: var(--theme-color-sidebar);
+  --color-border: var(--theme-color-border);
+  --color-border-secondary: var(--theme-color-border-secondary);
+  --color-modal-bg: var(--theme-color-modal-bg);
+  --color-modal-input: var(--theme-color-modal-input);
+  --color-success: var(--theme-color-success);
+  --color-warning: var(--theme-color-warning);
+  --color-error: var(--theme-color-error);
+}
+
+/* Ant Design Theme Overrides */
+.ant-modal .ant-modal-content,
+.ant-modal .ant-modal-container { border: 1px solid var(--theme-color-border); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4); }
+.chat-search-input.ant-input-affix-wrapper { box-shadow: none; outline: none; }
+input::placeholder, textarea::placeholder, .ant-input::placeholder, .ant-picker-input>input::placeholder { color: var(--theme-color-font-secondary); opacity: 0.85; }
+.ant-input-prefix, .ant-input-suffix, .ant-input-clear-icon, .ant-select-suffix, .ant-select-arrow { color: var(--theme-color-font-secondary); }
+.ant-color-picker .ant-color-picker-format-select { width: auto; min-width: 64px; height: 24px; border-radius: 6px; }
+.ant-color-picker .ant-color-picker-format-select .ant-select-selector { padding-inline: 8px; border-radius: 6px; }
+.ant-color-picker .ant-color-picker-format-select .ant-select-selection-item { padding-inline-end: 14px; }
+.ant-color-picker-trigger, .ant-color-picker-trigger .ant-color-picker-color-block { width: 32px; height: 32px; border-radius: 9999px; }
+.ant-color-picker-trigger { min-width: 32px; padding: 0; overflow: hidden; }
+.theme-avatar { background-color: var(--theme-color-primary); color: var(--theme-color-on-brand); font-weight: 700; border: none; vertical-align: middle; }
+.theme-drawer .ant-drawer-body { padding: 20px 24px; background-color: var(--theme-color-modal-bg); color: var(--theme-color-font); }
+.recharts-wrapper svg:focus, .recharts-surface:focus { outline: none; }
+
+/* Dynamic Accent Variables */
+:root[data-accent="charcoal"], :root { --theme-color-primary: light-dark(#2d3139, #525a68); --theme-color-primary-hover: light-dark(#1e2228, #636c7c); }
+:root[data-accent="blue"] { --theme-color-primary: light-dark(#3b6fd8, #647FCE); --theme-color-primary-hover: light-dark(#2e5dc2, #5069b5); }
+:root[data-accent="indigo"] { --theme-color-primary: light-dark(#4f46e5, #7c77f7); --theme-color-primary-hover: light-dark(#4338ca, #6863ed); }
+:root[data-accent="purple"] { --theme-color-primary: light-dark(#794fbd, #9875C5); --theme-color-primary-hover: light-dark(#693fa8, #835eb0); }
+:root[data-accent="rose"] { --theme-color-primary: light-dark(#c44059, #D45D70); --theme-color-primary-hover: light-dark(#ac344b, #be485b); }
+:root[data-accent="crimson"] { --theme-color-primary: light-dark(#b91c1c, #f87171); --theme-color-primary-hover: light-dark(#991b1b, #ef4444); }
+:root[data-accent="orange"] { --theme-color-primary: light-dark(#c85628, #E47742); --theme-color-primary-hover: light-dark(#b34a1f, #d26733); }
+:root[data-accent="amber"] { --theme-color-primary: light-dark(#b45309, #f59e0b); --theme-color-primary-hover: light-dark(#92400e, #d97706); }
+:root[data-accent="teal"] { --theme-color-primary: light-dark(#0f766e, #14b8a6); --theme-color-primary-hover: light-dark(#115e59, #0d9488); }
+:root[data-accent="green"] { --theme-color-primary: light-dark(#15803d, #22c55e); --theme-color-primary-hover: light-dark(#166534, #16a34a); }
+
+/* Unified Color Palette & Category Styles */
+[class*="-charcoal"] { color: light-dark(#2d3139, #525a68); }
+[class*="-blue"] { color: light-dark(#3b6fd8, #647FCE); }
+[class*="-indigo"] { color: light-dark(#4f46e5, #7c77f7); }
+[class*="-purple"] { color: light-dark(#794fbd, #9875C5); }
+[class*="-rose"] { color: light-dark(#c44059, #D45D70); }
+[class*="-crimson"] { color: light-dark(#b91c1c, #f87171); }
+[class*="-orange"] { color: light-dark(#c85628, #E47742); }
+[class*="-amber"] { color: light-dark(#b45309, #f59e0b); }
+[class*="-teal"] { color: light-dark(#0f766e, #14b8a6); }
+[class*="-green"] { color: light-dark(#15803d, #22c55e); }
+[class*="swatch-"], [class*="cat-dot-"] { background-color: currentColor; }
+[class*="cat-badge-"] { background-color: color-mix(in srgb, currentColor 14%, transparent); }
+[class*="cat-swatch-selected-"] { box-shadow: 0 0 0 2.5px var(--theme-color-modal-bg), 0 0 0 4.5px currentColor; }
+.category-modal-tabs .ant-tabs-nav { margin-bottom: 0.5rem; }
+.category-modal-tabs .ant-tabs-tab { font-size: 0.8125rem; font-weight: 600; padding: 6px 8px; }
+.category-modal-tabs .ant-tabs-tab+.ant-tabs-tab { margin-left: 16px; }
+
+/* Compact Calendar, Cards & Modals */
+.ant-picker-dropdown .ant-picker-panel-container { font-size: 12px; }
+.ant-picker-dropdown .ant-picker-date-panel, .ant-picker-dropdown .ant-picker-panel { width: 236px; }
+.ant-picker-dropdown .ant-picker-header { padding: 0 6px; line-height: 32px; }
+.ant-picker-dropdown .ant-picker-content th, .ant-picker-dropdown .ant-picker-content td, .ant-picker-dropdown .ant-picker-cell { padding: 1px 0; }
+.ant-picker-dropdown .ant-picker-cell .ant-picker-cell-inner { min-width: 20px; height: 20px; line-height: 20px; font-size: 11px; }
+.ant-picker-dropdown .ant-picker-footer { line-height: 30px; }
+.compact-card .ant-card-body { padding: 14px; }
+.compact-filter-bar .ant-card-body { padding: 10px; }
+.compact-category-card .ant-card-body { padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; height: 100%; }
+.compact-modal .ant-modal-content { padding: 16px; }
+.compact-modal .ant-modal-body { padding: 0; }
+.compact-modal-scroll .ant-modal-content { max-height: 88vh; overflow-y: auto; }
+.responsive-segmented.ant-segmented { padding: 3px; }
+.responsive-segmented .ant-segmented-item-label { min-height: 26px; line-height: 26px; padding: 0 10px; font-size: 11px; }
+
+@media (min-width: 640px) {
+  .compact-card .ant-card-body { padding: 16px; }
+  .compact-filter-bar .ant-card-body { padding: 12px; }
+  .compact-category-card .ant-card-body { padding: 16px; gap: 12px; }
+  .compact-modal .ant-modal-content { padding: 20px; }
+  .responsive-segmented .ant-segmented-item-label { min-height: 30px; line-height: 30px; padding: 0 14px; font-size: 12px; }
+}
+
+@media (min-width: 1024px) {
+  .compact-card .ant-card-body { padding: 24px; }
+  .compact-filter-bar .ant-card-body { padding: 16px; }
+  .compact-category-card .ant-card-body { padding: 22px; gap: 16px; }
+  .responsive-segmented .ant-segmented-item-label { min-height: 34px; line-height: 34px; padding: 0 16px; font-size: 13px; }
+}
+
+@media (max-width: 1023px) {
+  .transactions-table .ant-table-thead>tr>th, .transactions-table .ant-table-tbody>tr>td { padding: 8px 6px; font-size: 11px; }
+  .compact-filter-bar .ant-select, .compact-filter-bar .ant-picker { height: 32px; min-height: 32px; font-size: 12px; }
+  .compact-profile-card .ant-input-affix-wrapper, .compact-profile-card .ant-select, .compact-profile-card .ant-picker { height: 34px; min-height: 34px; font-size: 12px; }
+  .compact-profile-card>div .ant-input { font-size: 12px; }
+  .compact-profile-card .ant-input-affix-wrapper .ant-input { height: auto; min-height: 0; line-height: 1.25; }
+}
+
+@media (max-width: 640px) {
+  .transactions-table .ant-table-thead>tr>th, .transactions-table .ant-table-tbody>tr>td { padding: 8px 4px; font-size: 10px; }
+  .responsive-range-picker { max-width: calc(100vw - 1rem); }
+  .responsive-range-picker .ant-picker-panel:nth-child(2) { display: none; }
+}
+
+:root .cl-formButtonPrimary,
+:root .cl-formButtonPrimary:hover,
+:root .cl-formButtonPrimary:active,
+:root .cl-formButtonPrimary:focus {
+  background-color: #2d3139;
+  background-image: none;
+  color: #ffffff;
+  box-shadow: none;
+  filter: none;
+  opacity: 1;
+}
+:root[data-color-scheme="dark"] .cl-formButtonPrimary,
+:root[data-color-scheme="dark"] .cl-formButtonPrimary:hover,
+:root[data-color-scheme="dark"] .cl-formButtonPrimary:active,
+:root[data-color-scheme="dark"] .cl-formButtonPrimary:focus {
+  background-color: #ffffff;
+  background-image: none;
+  color: #111111;
+  box-shadow: none;
+  filter: none;
+  opacity: 1;
+}
