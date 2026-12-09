@@ -23,6 +23,16 @@ interface SignUpInput {
   password: string;
 }
 
+interface SignInInput {
+  identifier: string;
+  password: string;
+}
+
+const initialSignInForm: SignInInput = {
+  identifier: '',
+  password: '',
+};
+
 const initialSignUpForm: SignUpInput = {
   firstName: '',
   lastName: '',
@@ -36,13 +46,20 @@ interface AuthStoreState {
   token: string | null;
   isLoaded: boolean;
   isSignedIn: boolean;
+  signInForm: SignInInput;
+  signInLoading: boolean;
+  signInError: string | null;
   signUpForm: SignUpInput;
   signUpLoading: boolean;
   signUpError: string | null;
+  logoutModalOpen: boolean;
+  setSignInField: (field: keyof SignInInput, value: string) => void;
+  resetSignInForm: () => void;
   setSignUpField: (field: keyof SignUpInput, value: string) => void;
   resetSignUpForm: () => void;
+  setLogoutModalOpen: (open: boolean) => void;
   initAuth: () => Promise<void>;
-  signIn: (identifier: string, password: string) => Promise<void>;
+  signIn: (identifier?: string, password?: string) => Promise<void>;
   signUp: (input?: SignUpInput) => Promise<void>;
   signOut: () => void;
 }
@@ -82,9 +99,25 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
   token: null,
   isLoaded: false,
   isSignedIn: false,
+  signInForm: initialSignInForm,
+  signInLoading: false,
+  signInError: null,
   signUpForm: initialSignUpForm,
   signUpLoading: false,
   signUpError: null,
+  logoutModalOpen: false,
+
+  setSignInField: (field, value) =>
+    set((state) => ({
+      signInForm: { ...state.signInForm, [field]: value },
+    })),
+
+  resetSignInForm: () =>
+    set({
+      signInForm: initialSignInForm,
+      signInError: null,
+      signInLoading: false,
+    }),
 
   setSignUpField: (field, value) =>
     set((state) => ({
@@ -97,6 +130,8 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
       signUpError: null,
       signUpLoading: false,
     }),
+
+  setLogoutModalOpen: (open) => set({ logoutModalOpen: open }),
 
   initAuth: async () => {
     const token = localStorage.getItem(TOKEN_KEY);
@@ -120,29 +155,51 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
     });
   },
 
-  signIn: async (identifier: string, password: string) => {
-    const key = identifier.trim().toLowerCase();
-    if (!key || !password) {
-      throw new Error('Please enter your email/username and password.');
+  signIn: async (identifier, password) => {
+    const form = get().signInForm;
+    const rawIdentifier = identifier ?? form.identifier;
+    const rawPassword = password ?? form.password;
+    set({ signInLoading: true, signInError: null });
+
+    try {
+      const key = rawIdentifier.trim().toLowerCase();
+      if (!key || !rawPassword) {
+        throw new Error('Please enter your email/username and password.');
+      }
+
+      const record = readUsers().find(
+        (u) => u.email.toLowerCase() === key || u.username.toLowerCase() === key
+      );
+      if (
+        !record ||
+        !(await verifyPassword(rawPassword, record.passwordHash, record.salt))
+      ) {
+        throw new Error('Invalid email/username or password.');
+      }
+
+      const token = await signJwt({
+        sub: record.id,
+        email: record.email,
+        username: record.username,
+        firstName: record.firstName,
+        lastName: record.lastName,
+      });
+
+      localStorage.setItem(TOKEN_KEY, token);
+      set({
+        user: toAuthUser(record),
+        token,
+        isSignedIn: true,
+        isLoaded: true,
+        signInForm: initialSignInForm,
+        signInLoading: false,
+        signInError: null,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to sign in.';
+      set({ signInError: msg, signInLoading: false });
+      throw err;
     }
-
-    const record = readUsers().find(
-      (u) => u.email.toLowerCase() === key || u.username.toLowerCase() === key
-    );
-    if (!record || !(await verifyPassword(password, record.passwordHash, record.salt))) {
-      throw new Error('Invalid email/username or password.');
-    }
-
-    const token = await signJwt({
-      sub: record.id,
-      email: record.email,
-      username: record.username,
-      firstName: record.firstName,
-      lastName: record.lastName,
-    });
-
-    localStorage.setItem(TOKEN_KEY, token);
-    set({ user: toAuthUser(record), token, isSignedIn: true, isLoaded: true });
   },
 
   signUp: async (input) => {
