@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, Input, message } from 'antd';
 import { FiLock, FiMail, FiUser } from 'react-icons/fi';
@@ -6,27 +6,27 @@ import { useAuthStore } from '../store/useAuthStore';
 
 export default function SignUpPage() {
   const navigate = useNavigate();
+  const signUpForm = useAuthStore((s) => s.signUpForm);
+  const signUpLoading = useAuthStore((s) => s.signUpLoading);
+  const signUpError = useAuthStore((s) => s.signUpError);
+  const setSignUpField = useAuthStore((s) => s.setSignUpField);
+  const resetSignUpForm = useAuthStore((s) => s.resetSignUpForm);
   const signUp = useAuthStore((s) => s.signUp);
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      resetSignUpForm();
+    };
+  }, [resetSignUpForm]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-    setLoading(true);
     try {
-      await signUp({ firstName, lastName, username, email, password });
+      await signUp();
       message.success('Account created successfully');
       navigate('/categories', { replace: true });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create account.');
-    } finally {
-      setLoading(false);
+    } catch {
+      // Error state is handled in useAuthStore
     }
   };
 
@@ -47,9 +47,9 @@ export default function SignUpPage() {
           </p>
         </div>
 
-        {error && (
+        {signUpError && (
           <div className="mb-4 rounded-xl bg-red-500/10 border border-red-500/30 px-3.5 py-2.5 text-xs sm:text-sm text-red-500">
-            {error}
+            {signUpError}
           </div>
         )}
 
@@ -62,12 +62,12 @@ export default function SignUpPage() {
               <Input
                 size="large"
                 placeholder="First name"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
+                value={signUpForm.firstName}
+                onChange={(e) => setSignUpField('firstName', e.target.value)}
                 required
                 className="rounded-xl"
               />
-            </div>
+            </div>*
 
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-semibold text-font">
@@ -76,8 +76,8 @@ export default function SignUpPage() {
               <Input
                 size="large"
                 placeholder="Last name"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
+                value={signUpForm.lastName}
+                onChange={(e) => setSignUpField('lastName', e.target.value)}
                 className="rounded-xl"
               />
             </div>
@@ -89,8 +89,8 @@ export default function SignUpPage() {
               size="large"
               prefix={<FiUser className="text-font-secondary mr-1" />}
               placeholder="Choose a username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              value={signUpForm.username}
+              onChange={(e) => setSignUpField('username', e.target.value)}
               autoComplete="username"
               required
               className="rounded-xl"
@@ -104,8 +104,8 @@ export default function SignUpPage() {
               type="email"
               prefix={<FiMail className="text-font-secondary mr-1" />}
               placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              value={signUpForm.email}
+              onChange={(e) => setSignUpField('email', e.target.value)}
               autoComplete="email"
               required
               className="rounded-xl"
@@ -118,8 +118,8 @@ export default function SignUpPage() {
               size="large"
               prefix={<FiLock className="text-font-secondary mr-1" />}
               placeholder="At least 6 characters"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              value={signUpForm.password}
+              onChange={(e) => setSignUpField('password', e.target.value)}
               autoComplete="new-password"
               required
               className="rounded-xl"
@@ -130,7 +130,7 @@ export default function SignUpPage() {
             type="primary"
             htmlType="submit"
             size="large"
-            loading={loading}
+            loading={signUpLoading}
             className="mt-2 h-11 rounded-xl font-semibold"
           >
             Create Account

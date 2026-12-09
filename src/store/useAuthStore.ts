@@ -23,14 +23,27 @@ interface SignUpInput {
   password: string;
 }
 
+const initialSignUpForm: SignUpInput = {
+  firstName: '',
+  lastName: '',
+  username: '',
+  email: '',
+  password: '',
+};
+
 interface AuthStoreState {
   user: AuthUser | null;
   token: string | null;
   isLoaded: boolean;
   isSignedIn: boolean;
+  signUpForm: SignUpInput;
+  signUpLoading: boolean;
+  signUpError: string | null;
+  setSignUpField: (field: keyof SignUpInput, value: string) => void;
+  resetSignUpForm: () => void;
   initAuth: () => Promise<void>;
   signIn: (identifier: string, password: string) => Promise<void>;
-  signUp: (input: SignUpInput) => Promise<void>;
+  signUp: (input?: SignUpInput) => Promise<void>;
   signOut: () => void;
 }
 
@@ -64,11 +77,26 @@ function toAuthUser(u: {
   };
 }
 
-export const useAuthStore = create<AuthStoreState>((set) => ({
+export const useAuthStore = create<AuthStoreState>((set, get) => ({
   user: null,
   token: null,
   isLoaded: false,
   isSignedIn: false,
+  signUpForm: initialSignUpForm,
+  signUpLoading: false,
+  signUpError: null,
+
+  setSignUpField: (field, value) =>
+    set((state) => ({
+      signUpForm: { ...state.signUpForm, [field]: value },
+    })),
+
+  resetSignUpForm: () =>
+    set({
+      signUpForm: initialSignUpForm,
+      signUpError: null,
+      signUpLoading: false,
+    }),
 
   initAuth: async () => {
     const token = localStorage.getItem(TOKEN_KEY);
@@ -117,52 +145,69 @@ export const useAuthStore = create<AuthStoreState>((set) => ({
     set({ user: toAuthUser(record), token, isSignedIn: true, isLoaded: true });
   },
 
-  signUp: async ({ firstName, lastName, username, email, password }) => {
-    const cleanEmail = email.trim().toLowerCase();
-    const cleanUsername = username.trim();
-    const cleanFirst = firstName.trim();
-    const cleanLast = lastName.trim();
+  signUp: async (input) => {
+    const form = input ?? get().signUpForm;
+    set({ signUpLoading: true, signUpError: null });
+    try {
+      const cleanEmail = form.email.trim().toLowerCase();
+      const cleanUsername = form.username.trim();
+      const cleanFirst = form.firstName.trim();
+      const cleanLast = form.lastName.trim();
+      const password = form.password;
 
-    if (!cleanFirst || !cleanUsername || !cleanEmail || !password) {
-      throw new Error('Please fill in all required fields.');
+      if (!cleanFirst || !cleanUsername || !cleanEmail || !password) {
+        throw new Error('Please fill in all required fields.');
+      }
+      if (password.length < 6) {
+        throw new Error('Password must be at least 6 characters.');
+      }
+
+      const users = readUsers();
+      if (users.some((u) => u.email.toLowerCase() === cleanEmail)) {
+        throw new Error('An account with this email already exists.');
+      }
+      if (users.some((u) => u.username.toLowerCase() === cleanUsername.toLowerCase())) {
+        throw new Error('This username is already taken.');
+      }
+
+      const { hash, salt } = await hashPassword(password);
+      const id = `user_${crypto.randomUUID()}`;
+      const record: StoredUser = {
+        id,
+        firstName: cleanFirst,
+        lastName: cleanLast,
+        fullName: `${cleanFirst} ${cleanLast}`.trim(),
+        username: cleanUsername,
+        email: cleanEmail,
+        passwordHash: hash,
+        salt,
+      };
+
+      localStorage.setItem(USERS_KEY, JSON.stringify([...users, record]));
+
+      const token = await signJwt({
+        sub: id,
+        email: cleanEmail,
+        username: cleanUsername,
+        firstName: cleanFirst,
+        lastName: cleanLast,
+      });
+
+      localStorage.setItem(TOKEN_KEY, token);
+      set({
+        user: toAuthUser(record),
+        token,
+        isSignedIn: true,
+        isLoaded: true,
+        signUpForm: initialSignUpForm,
+        signUpLoading: false,
+        signUpError: null,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to create account.';
+      set({ signUpError: msg, signUpLoading: false });
+      throw err;
     }
-    if (password.length < 6) {
-      throw new Error('Password must be at least 6 characters.');
-    }
-
-    const users = readUsers();
-    if (users.some((u) => u.email.toLowerCase() === cleanEmail)) {
-      throw new Error('An account with this email already exists.');
-    }
-    if (users.some((u) => u.username.toLowerCase() === cleanUsername.toLowerCase())) {
-      throw new Error('This username is already taken.');
-    }
-
-    const { hash, salt } = await hashPassword(password);
-    const id = `user_${crypto.randomUUID()}`;
-    const record: StoredUser = {
-      id,
-      firstName: cleanFirst,
-      lastName: cleanLast,
-      fullName: `${cleanFirst} ${cleanLast}`.trim(),
-      username: cleanUsername,
-      email: cleanEmail,
-      passwordHash: hash,
-      salt,
-    };
-
-    localStorage.setItem(USERS_KEY, JSON.stringify([...users, record]));
-
-    const token = await signJwt({
-      sub: id,
-      email: cleanEmail,
-      username: cleanUsername,
-      firstName: cleanFirst,
-      lastName: cleanLast,
-    });
-
-    localStorage.setItem(TOKEN_KEY, token);
-    set({ user: toAuthUser(record), token, isSignedIn: true, isLoaded: true });
   },
 
   signOut: () => {
